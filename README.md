@@ -1,47 +1,70 @@
+# Timeform Watch Sales App
 
-# Fabric Apps - Analytics Template
+A Microsoft Fabric app that pairs a browsable watch collection with an interactive sales dashboard, covering 12 smartwatches and six months of orders.
 
-> **⚠️ This repository is under active development.** Features and instructions may change.
+**Which watches and brands drive sales across the collection?**
 
-This is a starter template for building Fabric Apps - Analytics web apps. Clone this repo locally and follow the steps below to get started.
+![Sales dashboard with revenue, units, orders and average order value](docs/screenshots/dashboard.webp)
 
+> The figures are sample sales data for January to June 2024. They do not describe the real sales of any brand shown.
 
-## Prerequisites
+## Key findings
 
-1. **Node.js (v22)**: Download and install from https://nodejs.org/dist/v22.22.2/node-v22.22.2-x64.msi
-2. **GitHub Copilot CLI**: Refer to https://github.com/github/copilot-cli
-3. **Playwright CLI**: Run `npm install -g @playwright/cli@latest` in Terminal
-4. **Azure CLI**: Install from https://learn.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest. After installation, run `az login` in your terminal to sign in to your Azure account.
+- 305 orders brought in $140,851 from 627 watches, an average of $462 an order.
+- Fossil led with 19.8% of revenue. It is also the only brand with two models in the range.
+- The Fossil M6 was the best-selling model by revenue, at about $15,000.
+- Men's and women's watches earned almost the same, 51% and 49% of revenue, although men's sold 97 more units.
+- April was the strongest month, at $26,259, and May the weakest, at $20,157.
 
+## Screenshots
 
-## Instructions for building a new web app
-1. **Open Terminal**: Open Terminal in the local folder where you want to clone this repo and create your app.
-2. **Clone this repo**: Run `git clone <REPO_URL> <repo_name>`. Replace `<REPO_URL>` with this repository's URL and `<repo_name>` with the name you want for your project folder.
-3. **Navigate to the repo folder**: Run `cd <repo_name>`. (Optional: Run `code` to open VS Code in that folder and open Terminal inside VS Code.)
-4. **Install dependencies**: Run `npm install`.
-5. **Launch Copilot**: In the Command Prompt (cmd) or PowerShell terminal run `copilot` to start the Copilot CLI. Then type a prompt for what you want to build. Include the name or dataset ID of the semantic model (from Power BI Service) that you want to use. (To get the dataset ID, copy the value between `...dataset/` and `/overview...` from the URL)
-6. **Preview your app**: After LLM is done, run `npm run dev` in another terminal.
-7. **Open fabric shell**: Navigate to the workspace in fabric portal and open the artifact. Then append `&devUri=http://localhost:5173` at the end.
+**Revenue by brand**
 
-<details>
-<summary><strong>💡 Tips</strong></summary>
+![Bar chart of revenue by brand, led by Fossil](docs/screenshots/revenue-by-brand.webp)
 
-- Use **Shift + Tab** in Copilot to switch to **Plan mode**, where Copilot will present a plan and ask for confirmation before writing any code.
+**Product performance**
 
-</details>
+![Sales figures and monthly revenue for one watch](docs/screenshots/product.webp)
 
-<details>
-<summary><strong>📝 Example prompts</strong></summary>
+**Watch collection**
 
-- `Create a sales performance dashboard using the "Contoso Sales" semantic model. Include revenue KPIs, a monthly trend line chart, top 10 stores by profit, and a regional breakdown bar chart.`
-- `Build an executive summary app for the "HR Analytics" model with headcount by department, attrition rate trends over the past 3 years, and a data grid of open positions sorted by days-to-fill.`
-- `I want a customer insights app using dataset ID 4053a155-34a9-4b74-9bc2-e162f1b27fc7. Show customer lifetime value distribution, churn risk segmentation, and a filterable table of top accounts.`
-- `Create a supply chain monitoring dashboard from the "Logistics Ops" model. I need inventory levels by warehouse, on-time delivery rate KPIs, and a heatmap of shipping delays by region and month.`
-- `Build a financial reporting app using the "GL Financials" semantic model with a P&L summary, expense breakdown by cost center, and quarter-over-quarter variance charts. Add a date range filter across all visuals.`
+![Carousel of watches with price and sales](docs/screenshots/collection.webp)
 
-</details>
+## How it works
 
+- **Collection:** browse the watches, filter by men's or women's, and open any model.
+- **Performance:** see one watch's units, revenue, orders and monthly trend.
+- **Dashboard:** see the whole catalogue. Selecting a brand, a month or a collection in one chart filters the others.
+- **Live figures:** DAX queries read the numbers from a Power BI semantic model.
 
-## Need help?
+**Built with** Microsoft Fabric, Power BI, DAX, React, TypeScript and Tailwind CSS, starting from Microsoft's Fabric Apps analytics template.
 
-If you have any questions or run into any problems, please [file an issue](../../issues) on this repository.
+## Where to look
+
+| Path | Contents |
+| --- | --- |
+| `src/features/` | The collection, performance and dashboard pages |
+| `src/queries/` | DAX queries and chart definitions |
+| `src/lib/cross-filter.ts` | How a selection in one chart filters the others |
+| `fabric.yaml` | The semantic model connection |
+
+## Running it
+
+You need Node.js 22, and a Fabric account with access to a matching semantic model. The dataset and the model are not included in this repository. To use your own copy, change `workspaceId` and `itemId` in `fabric.yaml`, then deploy the app to your workspace.
+
+```sh
+npm install
+npx rayfin login
+npx rayfin up
+npm run dev
+```
+
+The app only opens inside the Fabric portal. To preview local changes, open the deployed app there and add `&devUri=http://localhost:5173` to the address.
+
+Run the tests with `npm test`.
+
+## Author
+
+Abdussalam Abdulmujeeb, COGENT bi: [GitHub](https://github.com/Abdussalam-Oluwaseun) · [LinkedIn](https://www.linkedin.com/in/abdussalamabdulmujeeb/)
+
+The template code is under the [MIT License](LICENSE), copyright Microsoft Corporation.
