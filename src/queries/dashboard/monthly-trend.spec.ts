@@ -11,7 +11,7 @@ import baseQuery from "./monthly-trend.dax?raw";
 
 interface TrendSpecShape {
   mark?: { type: string; interpolate?: string };
-  encoding: { y?: { field?: string; title?: string }; x?: unknown };
+  encoding: { y: { field?: string; title?: string; axis?: { title?: string | null } } };
   layer?: { mark: { type: string }; encoding?: unknown }[];
 }
 
@@ -19,8 +19,11 @@ function yField(spec: unknown): string | undefined {
   return (spec as { encoding: { y: { field?: string } } }).encoding.y.field;
 }
 
-function yTitle(spec: unknown): string | undefined {
-  return (spec as { encoding: { y: { title?: string } } }).encoding.y.title;
+/** The chart heading names the measure, so the y-axis itself must stay untitled. */
+function expectNoYTitle(spec: unknown) {
+  const { y } = (spec as TrendSpecShape).encoding;
+  expect(y.title).toBeUndefined();
+  expect(y.axis?.title).toBeNull();
 }
 
 describe("monthlyTrend", () => {
@@ -38,13 +41,13 @@ describe("monthlyTrend", () => {
   it("defaults the chart y-axis to Revenue", () => {
     const { vegaLiteSpec } = monthlyTrend();
     expect(yField(vegaLiteSpec)).toBe("Revenue");
-    expect(yTitle(vegaLiteSpec)).toBe("Revenue");
+    expectNoYTitle(vegaLiteSpec);
   });
 
-  it("switches the y-axis to Units Sold when requested", () => {
+  it("switches the y-axis to Units when requested", () => {
     const { vegaLiteSpec } = monthlyTrend({ measure: "Units" });
     expect(yField(vegaLiteSpec)).toBe("Units");
-    expect(yTitle(vegaLiteSpec)).toBe("Units Sold");
+    expectNoYTitle(vegaLiteSpec);
   });
 
   it("exposes column metadata keyed by the query output column names", () => {
@@ -65,12 +68,14 @@ describe("monthlyTrend", () => {
     expect(a.vegaLiteSpec as unknown).toBeInstanceOf(Object);
   });
 
-  it("produces a smooth line spec for Revenue", () => {
+  it("produces a smooth line with points and value labels for Revenue", () => {
     const { vegaLiteSpec } = monthlyTrend();
     const spec = vegaLiteSpec as unknown as TrendSpecShape;
-    expect(spec.mark).toEqual({ type: "line", interpolate: "monotone" });
-    expect(spec.encoding).toBeDefined();
-    expect(spec.layer).toBeUndefined();
+    expect(spec.mark).toBeUndefined();
+    expect(spec.layer).toHaveLength(3);
+    expect(spec.layer?.[0].mark).toMatchObject({ type: "line", interpolate: "monotone" });
+    expect(spec.layer?.[1].mark).toMatchObject({ type: "point", filled: true });
+    expect(spec.layer?.[2]).toMatchObject({ mark: { type: "text" }, encoding: { text: { field: "Revenue" } } });
   });
 
   it("produces a layered column spec for Units Sold", () => {
@@ -78,7 +83,7 @@ describe("monthlyTrend", () => {
     const spec = vegaLiteSpec as unknown as TrendSpecShape;
     expect(spec.mark).toBeUndefined();
     expect(spec.layer).toHaveLength(2);
-    expect(spec.layer?.[0].mark).toEqual({ type: "bar" });
-    expect(spec.layer?.[1].mark).toMatchObject({ type: "text" });
+    expect(spec.layer?.[0].mark).toMatchObject({ type: "bar" });
+    expect(spec.layer?.[1]).toMatchObject({ mark: { type: "text" }, encoding: { text: { field: "Units" } } });
   });
 });
